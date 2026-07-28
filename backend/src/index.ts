@@ -1,12 +1,18 @@
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import { env } from './config/env.js';
+import { errorHandler } from './middlewares/errorHandler.js';
+import { itemRoutes } from './routes/item.routes.js';
 
 const app = Fastify({ logger: true });
 
 await app.register(cors);
 
+app.setErrorHandler(errorHandler);
+
 app.get('/health', () => ({ success: true, data: { status: 'ok' } }));
+
+app.register(itemRoutes);
 
 app
   .listen({ port: env.PORT, host: '0.0.0.0' })
