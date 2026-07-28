@@ -6,6 +6,9 @@ CREATE TABLE items (
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- Evita itens duplicados (comparação sem diferenciar maiúsculas/minúsculas).
+CREATE UNIQUE INDEX items_description_unique_idx ON items (lower(description));
+
 CREATE TABLE checklists (
   id          SERIAL PRIMARY KEY,
   name        TEXT NOT NULL,

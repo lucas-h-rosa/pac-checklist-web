@@ -8,8 +8,14 @@ export const createChecklistSchema = z.object({
   name: z
     .string({ required_error: 'O nome do checklist é obrigatório.' })
     .trim()
-    .min(1, 'O nome do checklist é obrigatório.'),
-  description: z.string().trim().optional().nullable(),
+    .min(1, 'O nome do checklist é obrigatório.')
+    .max(200, 'O nome do checklist deve ter no máximo 200 caracteres.'),
+  description: z
+    .string()
+    .trim()
+    .max(2000, 'A descrição do checklist deve ter no máximo 2000 caracteres.')
+    .optional()
+    .nullable(),
   status: checklistStatusSchema.default('DRAFT'),
   itemIds: z
     .array(
