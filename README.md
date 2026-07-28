@@ -271,6 +271,7 @@ pac-checklist-app/
 - Error handler global — nenhum erro cru do banco/framework chega ao frontend.
 - Frontend completo: Dashboard, cadastro de itens, cadastro de checklist (com checkboxes), checklists disponíveis (cards) e detalhe (com marcação Conforme/Não conforme) — todos consumindo a API real, com estados de loading/erro tratados.
 - Docker Compose com os três serviços (arquivos prontos; ver nota na seção [Via Docker](#via-docker) sobre validação).
+- Casos de borda revisados: item duplicado (índice único case-insensitive em `items.description`, retornando 409 com mensagem clara), limites de tamanho em descrição de item (500) e nome/descrição de checklist (200/2000), checklist sem itens (`itemIds` exige ao menos 1), `itemIds` repetidos na mesma requisição (deduplicados antes de persistir).
 
 ### Não concluídas (diferenciais)
 
@@ -282,7 +283,6 @@ Itens explicitamente fora de escopo (não implementados por definição do desaf
 ## Melhorias futuras
 
 - Paginação nas listagens de itens e checklists.
-- Deduplicação de descrição de item (atualmente é possível cadastrar duas descrições iguais).
 - Confirmação/feedback visual mais rico no frontend (toasts em vez de texto inline).
 - Cobertura de testes automatizados (unitários nos services, integração nos repositories, E2E nas páginas principais).
 - CI (lint + build + testes) rodando em pull requests.
