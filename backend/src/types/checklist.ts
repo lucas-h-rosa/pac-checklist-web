@@ -10,6 +10,12 @@ export interface Checklist {
   created_at: Date;
 }
 
+export type ExecutionResult = 'CONFORME' | 'NAO_CONFORME';
+
+export interface ChecklistItem extends Item {
+  result: ExecutionResult | null;
+}
+
 export interface ChecklistWithItems extends Checklist {
-  items: Item[];
+  items: ChecklistItem[];
 }

@@ -1,5 +1,5 @@
 import { pool } from '../config/db.js';
-import type { Checklist, ChecklistStatus, ChecklistWithItems } from '../types/checklist.js';
+import type { Checklist, ChecklistItem, ChecklistStatus, ChecklistWithItems } from '../types/checklist.js';
 import type { Item } from '../types/item.js';
 
 interface CreateChecklistParams {
@@ -36,10 +36,13 @@ export const checklistRepository = {
       return null;
     }
 
-    const itemsResult = await pool.query<Item>(
-      `SELECT items.id, items.description, items.created_at
+    const itemsResult = await pool.query<ChecklistItem>(
+      `SELECT items.id, items.description, items.created_at, executions.result
        FROM items
        INNER JOIN checklist_items ON checklist_items.item_id = items.id
+       LEFT JOIN checklist_item_executions AS executions
+         ON executions.checklist_id = checklist_items.checklist_id
+        AND executions.item_id = checklist_items.item_id
        WHERE checklist_items.checklist_id = $1
        ORDER BY items.id`,
       [id],
@@ -75,7 +78,10 @@ export const checklistRepository = {
 
       await client.query('COMMIT');
 
-      return { ...checklist, items: itemsResult.rows };
+      // Checklist recém-criado: nenhum item pode ter execução registrada ainda.
+      const items: ChecklistItem[] = itemsResult.rows.map((item) => ({ ...item, result: null }));
+
+      return { ...checklist, items };
     } catch (error) {
       await client.query('ROLLBACK');
       throw error;

@@ -19,3 +19,15 @@ CREATE TABLE checklist_items (
   item_id      INTEGER NOT NULL REFERENCES items(id),
   PRIMARY KEY (checklist_id, item_id)
 );
+
+CREATE TYPE execution_result AS ENUM ('CONFORME', 'NAO_CONFORME');
+
+-- Guarda apenas o resultado atual de cada item (não um histórico de execuções).
+CREATE TABLE checklist_item_executions (
+  checklist_id INTEGER NOT NULL,
+  item_id      INTEGER NOT NULL,
+  result       execution_result NOT NULL,
+  executed_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (checklist_id, item_id),
+  FOREIGN KEY (checklist_id, item_id) REFERENCES checklist_items(checklist_id, item_id) ON DELETE CASCADE
+);

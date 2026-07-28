@@ -5,8 +5,14 @@ import {
   createChecklist as createChecklistRequest,
   fetchAvailableChecklists as fetchAvailableChecklistsRequest,
   fetchChecklistById as fetchChecklistByIdRequest,
+  setItemExecutionResult as setItemExecutionResultRequest,
 } from '../services/checklists';
-import type { Checklist, ChecklistWithItems, CreateChecklistPayload } from '../types/checklist';
+import type {
+  Checklist,
+  ChecklistWithItems,
+  CreateChecklistPayload,
+  ExecutionResult,
+} from '../types/checklist';
 import type { ApiErrorResponse } from '../types/api';
 
 function extractErrorMessage(err: unknown): string {
@@ -27,6 +33,7 @@ export const useChecklistsStore = defineStore('checklists', () => {
   const selectedChecklist = ref<ChecklistWithItems | null>(null);
   const detailLoading = ref(false);
   const detailError = ref<string | null>(null);
+  const executionError = ref<string | null>(null);
 
   async function create(payload: CreateChecklistPayload): Promise<ChecklistWithItems | null> {
     loading.value = true;
@@ -66,6 +73,23 @@ export const useChecklistsStore = defineStore('checklists', () => {
     }
   }
 
+  async function setItemResult(
+    checklistId: number,
+    itemId: number,
+    result: ExecutionResult,
+  ): Promise<void> {
+    executionError.value = null;
+    try {
+      await setItemExecutionResultRequest(checklistId, itemId, result);
+      const item = selectedChecklist.value?.items.find((current) => current.id === itemId);
+      if (item) {
+        item.result = result;
+      }
+    } catch (err) {
+      executionError.value = extractErrorMessage(err);
+    }
+  }
+
   return {
     loading,
     error,
@@ -77,6 +101,8 @@ export const useChecklistsStore = defineStore('checklists', () => {
     selectedChecklist,
     detailLoading,
     detailError,
+    executionError,
     loadById,
+    setItemResult,
   };
 });

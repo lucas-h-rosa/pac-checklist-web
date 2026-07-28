@@ -198,6 +198,13 @@ checklist_items (N:N)
   checklist_id  INTEGER FK -> checklists(id) ON DELETE CASCADE
   item_id       INTEGER FK -> items(id)
   PK (checklist_id, item_id)
+
+checklist_item_executions
+  checklist_id  INTEGER \
+  item_id       INTEGER  } FK composta -> checklist_items(checklist_id, item_id) ON DELETE CASCADE
+  result        execution_result ('CONFORME' | 'NAO_CONFORME')
+  executed_at   TIMESTAMPTZ
+  PK (checklist_id, item_id)  -- guarda o resultado atual, não um histórico
 ```
 
 ## Estrutura de pastas
@@ -259,14 +266,14 @@ pac-checklist-app/
 - Cadastro de checklist com nome, descrição opcional, status (Rascunho/Pronto) e seleção de múltiplos itens já cadastrados (`POST /checklists`).
 - Listagem de todos os checklists (`GET /checklists`) e apenas os prontos (`GET /checklists/available`).
 - Detalhe de um checklist, com itens vinculados (`GET /checklists/:id`).
+- **Execução de checklist (diferencial):** ao visualizar um checklist pronto, cada item pode ser marcado como Conforme ou Não conforme (`PUT /checklists/:checklistId/items/:itemId/result`), persistido em `checklist_item_executions`. Só é permitido para checklists com status Pronto, e apenas para itens que de fato pertencem ao checklist — ambas as regras validadas no service, com mensagens específicas. Marcar novamente o mesmo item substitui o resultado anterior (guarda o estado atual, não um histórico).
 - Validação de entrada (Zod) em todos os endpoints de escrita, com mensagens específicas por campo, em português.
 - Error handler global — nenhum erro cru do banco/framework chega ao frontend.
-- Frontend completo: Dashboard, cadastro de itens, cadastro de checklist (com checkboxes), checklists disponíveis (cards) e detalhe — todos consumindo a API real, com estados de loading/erro tratados.
+- Frontend completo: Dashboard, cadastro de itens, cadastro de checklist (com checkboxes), checklists disponíveis (cards) e detalhe (com marcação Conforme/Não conforme) — todos consumindo a API real, com estados de loading/erro tratados.
 - Docker Compose com os três serviços (arquivos prontos; ver nota na seção [Via Docker](#via-docker) sobre validação).
 
 ### Não concluídas (diferenciais)
 
-- **Execução de checklist (Conforme/Não conforme):** não implementado. Seria a próxima prioridade — exigiria uma nova tabela (ex. `checklist_item_executions`, relacionada a `checklist_items`, com um enum de resultado) e uma nova rota (`PATCH` ou `POST` em algo como `/checklists/:id/executions`) seguindo a mesma arquitetura em camadas já existente.
 - **Testes automatizados:** não implementados. Os candidatos naturais seriam testes de unidade nos `services` (regra de negócio isolada do banco, com o repository mockado) e testes de integração nos `repositories` contra um banco de teste.
 - **Deploy:** não realizado — ver seção [Deploy](#deploy) para como seria feito.
 
