@@ -291,6 +291,6 @@ Itens explicitamente fora de escopo (não implementados por definição do desaf
 
 O projeto não foi implantado em hospedagem. Caso fosse necessário, o caminho seria:
 
-- **Banco:** [Neon](https://neon.tech) (Postgres serverless, free tier persistente) — aplicar `backend/db/schema.sql` via `npm run db:setup` apontando `DATABASE_HOST`/credenciais para a instância Neon.
+- **Banco:** [Neon](https://neon.tech) (Postgres serverless, free tier persistente) — aplicar `backend/db/schema.sql` via `npm run db:setup:prod`, com `DB_HOST`/`DB_PORT`/`DB_NAME`/`DB_USER`/`DB_PASSWORD` apontando para a instância Neon.
 - **Backend:** [Render](https://render.com) (free tier) — build command `npm install && npm run build`, start command `npm run start`, variáveis de ambiente conforme `backend/.env.example`. Free tier tem cold start: a primeira requisição após um período de inatividade pode levar alguns segundos.
 - **Frontend:** [Vercel](https://vercel.com) — build a partir de `frontend/`, variável `VITE_API_URL` apontando para a URL pública do backend no Render.
