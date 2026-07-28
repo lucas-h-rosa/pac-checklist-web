@@ -3,6 +3,7 @@ import cors from '@fastify/cors';
 import { env } from './config/env.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import { itemRoutes } from './routes/item.routes.js';
+import { checklistRoutes } from './routes/checklist.routes.js';
 
 const app = Fastify({ logger: true });
 
@@ -13,6 +14,7 @@ app.setErrorHandler(errorHandler);
 app.get('/health', () => ({ success: true, data: { status: 'ok' } }));
 
 app.register(itemRoutes);
+app.register(checklistRoutes);
 
 app
   .listen({ port: env.PORT, host: '0.0.0.0' })
