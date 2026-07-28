@@ -151,13 +151,15 @@ Isso sobe três serviços: `db` (PostgreSQL 18), `backend` (Fastify, porta `BACK
 
 Acesse `http://localhost:8080`.
 
-> **Nota:** o `docker-compose.yml` e os `Dockerfile`s foram escritos e revisados manualmente, mas **não foram validados com `docker compose up` real** neste ambiente de desenvolvimento (a máquina usada não tinha Docker instalado). Caso encontre algum ajuste necessário ao rodar pela primeira vez, mais provavelmente estará relacionado a nomes de rede/portas — o schema do banco em si já foi validado extensivamente rodando localmente contra um PostgreSQL real.
+> **Nota:** a máquina usada neste desenvolvimento não tinha Docker instalado, então **não foi possível rodar `docker compose up` de ponta a ponta**. Para compensar, os `Dockerfile`s foram revisados simulando manualmente os dois estágios de build do backend (rodando `npm run build` isolado, depois `node dist/scripts/db-setup.js` e `node dist/src/index.js` exatamente como o container executaria, com `NODE_ENV=production` e sem devDependencies) — isso já pegou e corrigiu dois problemas reais que só apareceriam em runtime containerizado: o script `db:setup` dependia de `tsx` (dev-only, ausente na imagem de produção) e o caminho do `schema.sql` era resolvido a partir da localização do arquivo-fonte, que muda entre `scripts/` (local) e `dist/scripts/` (compilado). Ainda assim, `docker compose up` real fica como validação pendente — o mais provável de precisar de ajuste na primeira execução é algo pontual de rede/portas.
 
 O schema do banco **não** é aplicado automaticamente pelo `docker compose up` (para manter o comportamento explícito e simétrico ao fluxo local). Após o `db` subir saudável, rode:
 
 ```bash
-docker compose exec backend npm run db:setup
+docker compose exec backend npm run db:setup:prod
 ```
+
+(`db:setup:prod` roda o script já compilado, já que a imagem de runtime não inclui `tsx` — dependência de dev usada apenas por `db:setup` localmente.)
 
 ## Banco de dados
 

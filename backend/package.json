@@ -9,7 +9,8 @@
     "start": "node dist/src/index.js",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "db:setup": "tsx scripts/db-setup.ts"
+    "db:setup": "tsx scripts/db-setup.ts",
+    "db:setup:prod": "node dist/scripts/db-setup.js"
   },
   "dependencies": {
     "@fastify/cors": "^10.0.1",

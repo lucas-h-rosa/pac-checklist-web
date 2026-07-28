@@ -1,9 +1,12 @@
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import { Client } from 'pg';
 import { env } from '../src/config/env.js';
 
-const schemaPath = fileURLToPath(new URL('../db/schema.sql', import.meta.url));
+// Resolvido a partir do cwd (raiz do projeto backend), não de import.meta.url:
+// assim o caminho continua correto tanto rodando via tsx (fonte em scripts/)
+// quanto compilado (dist/scripts/), onde a posição do arquivo em relação a db/ muda.
+const schemaPath = resolve(process.cwd(), 'db/schema.sql');
 const schema = readFileSync(schemaPath, 'utf-8');
 
 const client = new Client({
