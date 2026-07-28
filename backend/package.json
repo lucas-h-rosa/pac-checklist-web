@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "db:setup": "tsx scripts/db-setup.ts",
-    "db:setup:prod": "node dist/scripts/db-setup.js"
+    "db:setup:prod": "node dist/scripts/db-setup.js",
+    "test": "vitest run"
   },
   "dependencies": {
     "@fastify/cors": "^10.0.1",
@@ -28,6 +29,7 @@
     "prettier": "^3.3.3",
     "tsx": "^4.19.2",
     "typescript": "^5.6.3",
-    "typescript-eslint": "^8.14.0"
+    "typescript-eslint": "^8.14.0",
+    "vitest": "^4.1.10"
   }
 }
