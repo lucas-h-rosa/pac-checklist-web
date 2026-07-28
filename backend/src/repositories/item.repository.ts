@@ -14,4 +14,12 @@ export const itemRepository = {
     );
     return result.rows[0]!;
   },
+
+  async findManyByIds(ids: number[]): Promise<Item[]> {
+    const result = await pool.query<Item>(
+      'SELECT id, description, created_at FROM items WHERE id = ANY($1)',
+      [ids],
+    );
+    return result.rows;
+  },
 };
