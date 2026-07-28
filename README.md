@@ -272,10 +272,10 @@ pac-checklist-app/
 - Frontend completo: Dashboard, cadastro de itens, cadastro de checklist (com checkboxes), checklists disponíveis (cards) e detalhe (com marcação Conforme/Não conforme) — todos consumindo a API real, com estados de loading/erro tratados.
 - Docker Compose com os três serviços (arquivos prontos; ver nota na seção [Via Docker](#via-docker) sobre validação).
 - Casos de borda revisados: item duplicado (índice único case-insensitive em `items.description`, retornando 409 com mensagem clara), limites de tamanho em descrição de item (500) e nome/descrição de checklist (200/2000), checklist sem itens (`itemIds` exige ao menos 1), `itemIds` repetidos na mesma requisição (deduplicados antes de persistir).
+- Testes automatizados (Vitest) nos `services` com maior regra de negócio — `checklist.service` (validação/dedup de `itemIds`, normalização de descrição) e `checklistExecution.service` (checklist inexistente, não-Pronto, item fora do checklist, caminho de sucesso) — e um teste leve em `item.service`, com o repository mockado em todos. `cd backend && npm run test`.
 
 ### Não concluídas (diferenciais)
 
-- **Testes automatizados:** não implementados. Os candidatos naturais seriam testes de unidade nos `services` (regra de negócio isolada do banco, com o repository mockado) e testes de integração nos `repositories` contra um banco de teste.
 - **Deploy:** não realizado — ver seção [Deploy](#deploy) para como seria feito.
 
 Itens explicitamente fora de escopo (não implementados por definição do desafio): autenticação/login, edição ou exclusão de itens/checklists, ordenação de itens dentro de um checklist, dashboard de relatórios, histórico de alterações.
@@ -284,7 +284,7 @@ Itens explicitamente fora de escopo (não implementados por definição do desaf
 
 - Paginação nas listagens de itens e checklists.
 - Confirmação/feedback visual mais rico no frontend (toasts em vez de texto inline).
-- Cobertura de testes automatizados (unitários nos services, integração nos repositories, E2E nas páginas principais).
+- Ampliar a cobertura de testes: integração nos `repositories` contra um banco de teste, e E2E nas páginas principais do frontend.
 - CI (lint + build + testes) rodando em pull requests.
 
 ## Deploy
