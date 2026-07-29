@@ -16,6 +16,9 @@
   <a href="#-tecnologias-utilizadas">
     <img src="https://img.shields.io/badge/PostgreSQL-18-4169E1?style=for-the-badge&logo=postgresql&logoColor=white">
   </a>
+  <a href="#-licença">
+    <img src="https://img.shields.io/badge/License-MIT-2ea44f?style=for-the-badge">
+  </a>
 </p>
 
 > Sistema de cadastro e execução de checklists de autocontrole (PACs), feito por
@@ -39,7 +42,7 @@ prontos com seus detalhes, e execução de checklist marcando cada item como
 - Montagem de checklists a partir dos itens já cadastrados, com status Rascunho/Pronto.
 - Listagem dos checklists prontos, em cards, com detalhe individual.
 - Execução de checklist: marcar cada item como Conforme/Não conforme, com resumo ao concluir.
-- Validação de entrada (Zod) e error handler global — nenhum erro cru chega ao frontend.
+- Validação de entrada (Zod) e error handler global - nenhum erro cru chega ao frontend.
 - Docker Compose com os três serviços, validado de ponta a ponta.
 - Testes automatizados (Vitest) nos services com maior regra de negócio.
 
@@ -58,6 +61,7 @@ prontos com seus detalhes, e execução de checklist marcando cada item como
 - [Funcionalidades](#-funcionalidades)
 - [Melhorias futuras](#-melhorias-futuras)
 - [Deploy](#-deploy)
+- [Licença](#-licença)
 
 ---
 
@@ -71,12 +75,12 @@ Arquitetura em camadas, com responsabilidade única por camada:
 requisição -> controller -> service -> repository -> PostgreSQL
 ```
 
-- **`routes/`** — declara os endpoints e associa cada um a um controller.
-- **`controllers/`** — recebe a requisição, valida o payload (Zod) e devolve a resposta. Nenhuma regra de negócio aqui.
-- **`services/`** — toda a regra de negócio (ex.: validar que os itens de um checklist existem antes de criar o vínculo).
-- **`repositories/`** — único ponto de acesso ao banco, via `pg` com SQL puro.
-- **`middlewares/errorHandler.ts`** — error handler global do Fastify (`setErrorHandler`). Qualquer exceção lançada em qualquer camada passa por aqui antes de virar resposta HTTP; nada de erro cru (stack trace, erro do driver `pg`, etc.) chega ao frontend.
-- **`schemas/`** — validação de entrada com Zod, com mensagens de erro em português.
+- **`routes/`** - declara os endpoints e associa cada um a um controller.
+- **`controllers/`** - recebe a requisição, valida o payload (Zod) e devolve a resposta. Nenhuma regra de negócio aqui.
+- **`services/`** - toda a regra de negócio (ex.: validar que os itens de um checklist existem antes de criar o vínculo).
+- **`repositories/`** - único ponto de acesso ao banco, via `pg` com SQL puro.
+- **`middlewares/errorHandler.ts`** - error handler global do Fastify (`setErrorHandler`). Qualquer exceção lançada em qualquer camada passa por aqui antes de virar resposta HTTP; nada de erro cru (stack trace, erro do driver `pg`, etc.) chega ao frontend.
+- **`schemas/`** - validação de entrada com Zod, com mensagens de erro em português.
 
 Todas as respostas seguem o mesmo envelope:
 
@@ -130,7 +134,7 @@ Para rodar via Docker:
 
 ## 🔐 Variáveis de ambiente
 
-Nunca commitar um `.env` real com credenciais — apenas os `.env.example`, que documentam todas as variáveis necessárias.
+Nunca commitar um `.env` real com credenciais - apenas os `.env.example`, que documentam todas as variáveis necessárias.
 
 **`backend/.env`** (copie de `backend/.env.example`):
 
@@ -150,7 +154,7 @@ DB_PASSWORD=changeme
 VITE_API_URL=http://localhost:3000
 ```
 
-**`.env`** na raiz (copie de `.env.example`) — usado apenas pelo `docker-compose.yml`, para configurar o container do Postgres e as portas expostas:
+**`.env`** na raiz (copie de `.env.example`) - usado apenas pelo `docker-compose.yml`, para configurar o container do Postgres e as portas expostas:
 
 ```env
 DB_HOST=db
@@ -206,22 +210,22 @@ O schema do banco **não** é aplicado automaticamente pelo `docker compose up` 
 docker compose exec backend npm run db:setup:prod
 ```
 
-> `db:setup:prod` roda o script já compilado, já que a imagem de runtime não inclui `tsx` — dependência de dev usada apenas por `db:setup` localmente.
+> `db:setup:prod` roda o script já compilado, já que a imagem de runtime não inclui `tsx` - dependência de dev usada apenas por `db:setup` localmente.
 
-> **Porta 5432 em uso?** Se você já tem um PostgreSQL local rodando (ex.: para o fluxo sem Docker), o serviço `db` falha ao subir. Ajuste `DB_PORT` no `.env` da raiz para outra porta (ex. `5433`) antes de `docker compose up` — só muda a porta exposta no host; a comunicação interna `backend -> db` continua na 5432 de qualquer forma, pois é fixa no `docker-compose.yml`. **Depois de editar o `.env`, rode `docker compose up -d` de novo** para os containers pegarem o novo valor — só editar o arquivo não afeta um container já criado.
+> **Porta 5432 em uso?** Se você já tem um PostgreSQL local rodando (ex.: para o fluxo sem Docker), o serviço `db` falha ao subir. Ajuste `DB_PORT` no `.env` da raiz para outra porta (ex. `5433`) antes de `docker compose up` - só muda a porta exposta no host; a comunicação interna `backend -> db` continua na 5432 de qualquer forma, pois é fixa no `docker-compose.yml`. **Depois de editar o `.env`, rode `docker compose up -d` de novo** para os containers pegarem o novo valor - só editar o arquivo não afeta um container já criado.
 
 ---
 
 ## 🗄️ Banco de dados
 
-O schema fica versionado em [`backend/db/schema.sql`](backend/db/schema.sql) e é aplicado via um script Node (`backend/scripts/db-setup.ts`, executado com `npm run db:setup`) que lê o arquivo e roda seu conteúdo contra o banco configurado no `.env` — sem depender do `psql` estar instalado na máquina de quem for rodar o projeto.
+O schema fica versionado em [`backend/db/schema.sql`](backend/db/schema.sql) e é aplicado via um script Node (`backend/scripts/db-setup.ts`, executado com `npm run db:setup`) que lê o arquivo e roda seu conteúdo contra o banco configurado no `.env` - sem depender do `psql` estar instalado na máquina de quem for rodar o projeto.
 
 ```bash
 cd backend
 npm run db:setup
 ```
 
-Se as tabelas já existirem, o comando falha com uma mensagem clara (ex.: `tipo "checklist_status" já existe`) em vez de duplicar ou corromper dados — é seguro rodar apenas uma vez por banco.
+Se as tabelas já existirem, o comando falha com uma mensagem clara (ex.: `tipo "checklist_status" já existe`) em vez de duplicar ou corromper dados - é seguro rodar apenas uma vez por banco.
 
 Para inspecionar manualmente com `psql`:
 
@@ -301,15 +305,15 @@ pac-checklist-web/
 
 ## 🧠 Decisões técnicas
 
-**Por que `pg` (SQL puro) em vez de um ORM?** O escopo do desafio é pequeno (3 tabelas, um relacionamento N:N) e a modelagem é estável — um ORM (Prisma, TypeORM etc.) adicionaria uma camada de abstração, geração de código e uma curva de configuração que não se paga nesse tamanho de projeto. SQL puro com `pg` deixa exatamente as queries que rodam no banco visíveis nos repositories, o que também facilita explicar/justificar qualquer decisão de modelagem em entrevista. A troca é: em um projeto maior, com schema mais volátil ou múltiplos desenvolvedores, um ORM com migrations versionadas provavelmente compensaria.
+**Por que `pg` (SQL puro) em vez de um ORM?** O escopo do desafio é pequeno (3 tabelas, um relacionamento N:N) e a modelagem é estável - um ORM (Prisma, TypeORM etc.) adicionaria uma camada de abstração, geração de código e uma curva de configuração que não se paga nesse tamanho de projeto. SQL puro com `pg` deixa exatamente as queries que rodam no banco visíveis nos repositories, o que também facilita explicar/justificar qualquer decisão de modelagem em entrevista. A troca é: em um projeto maior, com schema mais volátil ou múltiplos desenvolvedores, um ORM com migrations versionadas provavelmente compensaria.
 
-**Por que camadas `controller -> service -> repository`?** Separa três responsabilidades que mudam por motivos diferentes: o formato HTTP (controller), a regra de negócio (service — ex.: "todo `itemId` de um checklist precisa existir"), e o acesso a dados (repository). Isso permite, por exemplo, trocar o formato de validação sem tocar em regra de negócio, ou trocar a query SQL sem tocar no controller. Também deixa explícito, por convenção do próprio projeto, que **regra de negócio nunca vai em controller**.
+**Por que camadas `controller -> service -> repository`?** Separa três responsabilidades que mudam por motivos diferentes: o formato HTTP (controller), a regra de negócio (service - ex.: "todo `itemId` de um checklist precisa existir"), e o acesso a dados (repository). Isso permite, por exemplo, trocar o formato de validação sem tocar em regra de negócio, ou trocar a query SQL sem tocar no controller. Também deixa explícito, por convenção do próprio projeto, que **regra de negócio nunca vai em controller**.
 
-**Por que um error handler global (`setErrorHandler`) em vez de try/catch em cada rota?** Garante que a resposta de erro tem sempre o mesmo formato (`{ success, message, error }`) independentemente de onde a exceção foi lançada — controller, service, repository ou o próprio Fastify (ex.: JSON malformado). Também é o único lugar que decide o que é seguro expor ao cliente: erros de validação (Zod) e erros de negócio (`AppError`) viram mensagens específicas; qualquer erro não esperado vira uma mensagem genérica de 500, e o erro real só é logado no servidor.
+**Por que um error handler global (`setErrorHandler`) em vez de try/catch em cada rota?** Garante que a resposta de erro tem sempre o mesmo formato (`{ success, message, error }`) independentemente de onde a exceção foi lançada - controller, service, repository ou o próprio Fastify (ex.: JSON malformado). Também é o único lugar que decide o que é seguro expor ao cliente: erros de validação (Zod) e erros de negócio (`AppError`) viram mensagens específicas; qualquer erro não esperado vira uma mensagem genérica de 500, e o erro real só é logado no servidor.
 
 **Por que Zod tanto no backend quanto implicitamente no formato dos tipos do frontend?** Zod valida em runtime (essencial no backend, já que o payload vem de fora e não se pode confiar no tipo declarado) e ainda gera o tipo TypeScript a partir do schema (`z.infer`), evitando declarar a mesma forma duas vezes. No frontend, os tipos em `types/` espelham 1:1 o formato retornado pela API (incluindo `created_at` em `snake_case`), evitando uma camada de mapeamento que não agrega valor nesse tamanho de projeto.
 
-**Por que Pinia com "setup stores" (Composition API) em vez de "options stores"?** Mantém o mesmo estilo usado nos componentes (`<script setup>`), com estado (`ref`) e ações como funções simples — mais fácil de ler e testar isoladamente do que a sintaxe de objeto das options stores.
+**Por que Pinia com "setup stores" (Composition API) em vez de "options stores"?** Mantém o mesmo estilo usado nos componentes (`<script setup>`), com estado (`ref`) e ações como funções simples - mais fácil de ler e testar isoladamente do que a sintaxe de objeto das options stores.
 
 **Por que Tailwind em vez de CSS module / styled component?** Para um projeto desse tamanho, classes utilitárias evitam a sobrecarga de nomear e manter arquivos de CSS separados por componente, mantendo o estilo visível junto do template.
 
@@ -324,14 +328,10 @@ pac-checklist-web/
 - Listagem de todos os checklists e de apenas os prontos, com a contagem de itens em cada card.
 - Detalhe de um checklist, com os itens vinculados.
 - Execução de checklist: marcar cada item como Conforme ou Não conforme, com resumo ao concluir. Só disponível para checklists prontos, e as respostas ficam salvas mesmo depois de recarregar a página.
-- Validação de entrada em todos os endpoints de escrita, com mensagens específicas por campo, e um error handler global — nenhum erro cru do banco ou do framework chega ao frontend.
+- Validação de entrada em todos os endpoints de escrita, com mensagens específicas por campo, e um error handler global - nenhum erro cru do banco ou do framework chega ao frontend.
 - Frontend completo (Dashboard, itens, cadastro de checklist, disponíveis e detalhe) consumindo a API real, com estados de carregamento e erro tratados.
 - Docker Compose com os três serviços, testado de ponta a ponta.
 - Testes automatizados (Vitest) nos services com a regra de negócio mais relevante.
-
-### Não concluídas (diferenciais)
-
-- **Deploy:** ver seção [Deploy](#-deploy).
 
 ---
 
@@ -349,9 +349,17 @@ pac-checklist-web/
 
 ## 🌐 Deploy
 
-- **Banco:** [Neon](https://neon.tech) (Postgres serverless, free tier persistente) — aplicar `backend/db/schema.sql` via `npm run db:setup:prod`, com `DB_HOST`/`DB_PORT`/`DB_NAME`/`DB_USER`/`DB_PASSWORD` apontando para a instância Neon.
-- **Backend:** [Render](https://render.com) (free tier) — build command `npm install && npm run build`, start command `npm run start`, variáveis de ambiente conforme `backend/.env.example`. Free tier tem cold start: a primeira requisição após um período de inatividade pode levar alguns segundos.
-- **Frontend:** [Vercel](https://vercel.com) — build a partir de `frontend/`, variável `VITE_API_URL` apontando para a URL pública do backend no Render.
+Ainda não implantado em hospedagem. O plano, se/quando for feito, é:
+
+- **Banco:** [Neon](https://neon.tech) (Postgres serverless, free tier persistente) - aplicar `backend/db/schema.sql` via `npm run db:setup:prod`, com `DB_HOST`/`DB_PORT`/`DB_NAME`/`DB_USER`/`DB_PASSWORD` apontando para a instância Neon.
+- **Backend:** [Render](https://render.com) (free tier) - build command `npm install && npm run build`, start command `npm run start`, variáveis de ambiente conforme `backend/.env.example`. Free tier tem cold start: a primeira requisição após um período de inatividade pode levar alguns segundos.
+- **Frontend:** [Vercel](https://vercel.com) - build a partir de `frontend/`, variável `VITE_API_URL` apontando para a URL pública do backend no Render.
+
+---
+
+## 📄 Licença
+
+Licenciado sob [MIT](LICENSE). Uso, modificação e distribuição livres, mantendo o aviso de direitos autorais.
 
 ---
 
