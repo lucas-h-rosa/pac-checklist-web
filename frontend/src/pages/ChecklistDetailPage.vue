@@ -72,7 +72,7 @@ function concludeExecution(): void {
           class="rounded-[7px] border border-primary bg-white px-3.5 py-[7px] text-[13px] font-semibold text-primary hover:bg-primary/6"
           @click="startExecution"
         >
-          Executar checklist
+          {{ anyAnswered ? 'Executar novamente o checklist' : 'Executar checklist' }}
         </button>
       </div>
 
