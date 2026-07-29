@@ -1,7 +1,7 @@
 import { http } from './http';
 import type { ApiSuccess } from '../types/api';
 import type {
-  Checklist,
+  ChecklistSummary,
   ChecklistWithItems,
   CreateChecklistPayload,
   ExecutionResult,
@@ -12,8 +12,8 @@ export async function createChecklist(payload: CreateChecklistPayload): Promise<
   return response.data.data;
 }
 
-export async function fetchAvailableChecklists(): Promise<Checklist[]> {
-  const response = await http.get<ApiSuccess<Checklist[]>>('/checklists/available');
+export async function fetchAvailableChecklists(): Promise<ChecklistSummary[]> {
+  const response = await http.get<ApiSuccess<ChecklistSummary[]>>('/checklists/available');
   return response.data.data;
 }
 

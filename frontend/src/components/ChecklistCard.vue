@@ -1,18 +1,23 @@
 <script setup lang="ts">
-import type { Checklist } from '../types/checklist';
+import { computed } from 'vue';
+import type { ChecklistSummary } from '../types/checklist';
 
-defineProps<{ checklist: Checklist }>();
+const props = defineProps<{ checklist: ChecklistSummary }>();
+
+const itemWord = computed(() => (props.checklist.item_count === 1 ? 'item' : 'itens'));
+const preview = computed(
+  () => props.checklist.description || `${props.checklist.item_count} ${itemWord.value} neste checklist.`,
+);
+const itemCountLabel = computed(() => `${props.checklist.item_count} ${itemWord.value}`);
 </script>
 
 <template>
   <RouterLink
     :to="`/checklists/${checklist.id}`"
-    class="block rounded border border-gray-200 p-4 shadow-sm transition hover:shadow-md"
+    class="flex flex-col gap-2.5 rounded-[10px] border border-border p-5 transition hover:border-border-strong hover:shadow-[0_4px_16px_rgba(26,26,26,0.07)]"
   >
-    <h2 class="mb-1 text-base font-semibold text-gray-800">{{ checklist.name }}</h2>
-    <p v-if="checklist.description" class="mb-2 text-sm text-gray-500">{{ checklist.description }}</p>
-    <span class="inline-block rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700">
-      Pronto
-    </span>
+    <div class="text-base font-semibold text-ink">{{ checklist.name }}</div>
+    <div class="min-h-[38px] text-[13.5px] leading-snug text-muted">{{ preview }}</div>
+    <div class="border-t border-divider pt-1.5 text-[12.5px] text-muted">{{ itemCountLabel }}</div>
   </RouterLink>
 </template>

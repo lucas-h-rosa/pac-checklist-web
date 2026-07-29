@@ -25,13 +25,23 @@ async function handleSubmit(payload: CreateChecklistPayload): Promise<void> {
 </script>
 
 <template>
-  <main class="mx-auto max-w-2xl px-4 py-8">
-    <h1 class="mb-6 text-xl font-semibold text-gray-800">Novo checklist</h1>
+  <div>
+    <h1 class="mb-6 text-[22px] font-bold text-ink">Novo checklist</h1>
 
-    <p v-if="successMessage" class="mb-4 text-sm text-green-600">{{ successMessage }}</p>
-    <p v-if="checklistsStore.error" class="mb-4 text-sm text-red-600">{{ checklistsStore.error }}</p>
-    <p v-if="itemsStore.loading" class="mb-4 text-sm text-gray-500">Carregando itens...</p>
+    <p
+      v-if="successMessage"
+      class="mb-5 rounded-lg border border-[rgba(59,109,17,0.28)] bg-[rgba(59,109,17,0.1)] px-4 py-3 text-[13.5px] text-success"
+    >
+      {{ successMessage }}
+    </p>
+    <p
+      v-if="checklistsStore.error"
+      class="mb-5 rounded-lg border border-[rgba(234,73,46,0.25)] bg-[rgba(234,73,46,0.08)] px-4 py-3 text-[13.5px] text-danger"
+    >
+      {{ checklistsStore.error }}
+    </p>
+    <p v-if="itemsStore.loading" class="mb-5 text-sm text-muted">Carregando itens...</p>
 
     <ChecklistForm ref="formRef" :items="itemsStore.items" @submit="handleSubmit" />
-  </main>
+  </div>
 </template>
