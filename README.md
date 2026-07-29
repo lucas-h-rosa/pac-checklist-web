@@ -1,8 +1,6 @@
-# i-PAC Checklist App
+# PAC Checklist App
 
 Sistema simplificado de cadastro e visualização de checklists de autocontrole (PACs): cadastro de itens de verificação, montagem de checklists a partir desses itens (com status Rascunho/Pronto), e uma área que lista apenas os checklists prontos com seus detalhes.
-
-Projeto desenvolvido como desafio técnico do processo seletivo para Desenvolvedor Full Stack na **i-PAC Sistemas**.
 
 ## Sumário
 
@@ -83,7 +81,7 @@ Para rodar via Docker:
 
 ## Variáveis de ambiente
 
-Nunca commitar um `.env` real — apenas os `.env.example`, que documentam todas as variáveis necessárias.
+Nunca commitar - salvo o .env.example
 
 **`backend/.env`** (copie de `backend/.env.example`):
 
@@ -151,8 +149,6 @@ Isso sobe três serviços: `db` (PostgreSQL 18), `backend` (Fastify, porta `BACK
 
 Acesse `http://localhost:8080`.
 
-> **Nota:** a máquina usada neste desenvolvimento não tinha Docker instalado, então **não foi possível rodar `docker compose up` de ponta a ponta**. Para compensar, os `Dockerfile`s foram revisados simulando manualmente os dois estágios de build do backend (rodando `npm run build` isolado, depois `node dist/scripts/db-setup.js` e `node dist/src/index.js` exatamente como o container executaria, com `NODE_ENV=production` e sem devDependencies) — isso já pegou e corrigiu dois problemas reais que só apareceriam em runtime containerizado: o script `db:setup` dependia de `tsx` (dev-only, ausente na imagem de produção) e o caminho do `schema.sql` era resolvido a partir da localização do arquivo-fonte, que muda entre `scripts/` (local) e `dist/scripts/` (compilado). Ainda assim, `docker compose up` real fica como validação pendente — o mais provável de precisar de ajuste na primeira execução é algo pontual de rede/portas.
-
 O schema do banco **não** é aplicado automaticamente pelo `docker compose up` (para manter o comportamento explícito e simétrico ao fluxo local). Após o `db` subir saudável, rode:
 
 ```bash
@@ -160,6 +156,10 @@ docker compose exec backend npm run db:setup:prod
 ```
 
 (`db:setup:prod` roda o script já compilado, já que a imagem de runtime não inclui `tsx` — dependência de dev usada apenas por `db:setup` localmente.)
+
+> **Se a porta 5432 já estiver em uso** (ex.: um PostgreSQL local rodando para o fluxo sem Docker), o serviço `db` falha ao subir. Ajuste `DB_PORT` no `.env` da raiz para outra porta (ex. `5433`) antes de `docker compose up` — só muda a porta exposta no host; a comunicação interna `backend -> db` continua na 5432 de qualquer forma, pois é fixa no `docker-compose.yml`.
+
+Validado de ponta a ponta (`docker compose up --build`, aplicação do schema, e o fluxo completo de cadastro de item → checklist → disponíveis pelo navegador em `localhost:8080`). Essa validação já pegou um bug real: a imagem `postgres:18-alpine` mudou a convenção de onde o volume de dados deve ser montado (`/var/lib/postgresql`, não mais `/var/lib/postgresql/data`) — corrigido no `docker-compose.yml`.
 
 ## Banco de dados
 
@@ -270,7 +270,7 @@ pac-checklist-app/
 - Validação de entrada (Zod) em todos os endpoints de escrita, com mensagens específicas por campo, em português.
 - Error handler global — nenhum erro cru do banco/framework chega ao frontend.
 - Frontend completo: Dashboard, cadastro de itens, cadastro de checklist (com checkboxes), checklists disponíveis (cards) e detalhe (com o fluxo de execução) — todos consumindo a API real, com estados de loading/erro tratados. Layout implementado a partir de um design de referência (Claude Design), com paleta, tipografia (Inter) e componentização próprios.
-- Docker Compose com os três serviços (arquivos prontos; ver nota na seção [Via Docker](#via-docker) sobre validação).
+- Docker Compose com os três serviços, validado de ponta a ponta (ver [Via Docker](#via-docker)).
 - Casos de borda revisados: item duplicado (índice único case-insensitive em `items.description`, retornando 409 com mensagem clara), limites de tamanho em descrição de item (500) e nome/descrição de checklist (200/2000), checklist sem itens (`itemIds` exige ao menos 1), `itemIds` repetidos na mesma requisição (deduplicados antes de persistir).
 - Testes automatizados (Vitest) nos `services` com maior regra de negócio — `checklist.service` (validação/dedup de `itemIds`, normalização de descrição) e `checklistExecution.service` (checklist inexistente, não-Pronto, item fora do checklist, caminho de sucesso) — e um teste leve em `item.service`, com o repository mockado em todos. `cd backend && npm run test`.
 
