@@ -1,1 +1,51 @@
 @import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter', system-ui, sans-serif;
+
+  --color-primary: #9d6315;
+  --color-primary-hover: #7f4e10;
+  --color-ink: #1a1a1a;
+  --color-muted: #8f8f8f;
+  --color-border: #e6e3dd;
+  --color-border-strong: #d8d2c4;
+  --color-surface: #faf9f7;
+  --color-skeleton: #f7f5f2;
+  --color-divider: #f0eee9;
+  --color-disabled: #e3ddd1;
+  --color-disabled-text: #a89f8e;
+
+  /*
+   * success/draft/danger are used at different background/border opacities
+   * depending on context (banners vs. pills) — only the solid text colors
+   * are shared theme tokens; components use arbitrary rgba() values for
+   * their own background/border tints.
+   */
+  --color-success: #2f5a0d;
+  --color-draft: #7a5306;
+  --color-danger: #b8371f;
+}
+
+body {
+  margin: 0;
+  background: #ffffff;
+  font-family: 'Inter', system-ui, sans-serif;
+  color: var(--color-ink);
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+a:hover {
+  color: var(--color-primary-hover);
+}
+
+::placeholder {
+  color: #b7b2a8;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--color-primary);
+}

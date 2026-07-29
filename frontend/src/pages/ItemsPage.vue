@@ -16,14 +16,32 @@ async function handleSubmit(description: string): Promise<void> {
 </script>
 
 <template>
-  <main class="mx-auto max-w-2xl px-4 py-8">
-    <h1 class="mb-6 text-xl font-semibold text-gray-800">Itens de verificação</h1>
+  <div>
+    <h1 class="mb-6 text-[22px] font-bold text-ink">Itens de verificação</h1>
 
-    <ItemForm class="mb-4" @submit="handleSubmit" />
+    <ItemForm @submit="handleSubmit" />
+    <p v-if="store.formError" class="-mt-4 mb-6 text-sm text-danger">{{ store.formError }}</p>
 
-    <p v-if="store.error" class="mb-4 text-sm text-red-600">{{ store.error }}</p>
-    <p v-if="store.loading" class="mb-4 text-sm text-gray-500">Carregando...</p>
+    <div
+      v-if="store.loadError"
+      class="rounded-lg border border-[rgba(234,73,46,0.25)] bg-[rgba(234,73,46,0.08)] px-4 py-3.5 text-[13.5px] text-danger"
+    >
+      Não foi possível carregar os itens. Tente novamente em instantes.
+    </div>
 
-    <ItemsTable :items="store.items" />
-  </main>
+    <div v-else-if="store.loading" class="flex flex-col gap-2">
+      <div class="h-11 rounded-lg bg-skeleton"></div>
+      <div class="h-11 rounded-lg bg-skeleton"></div>
+      <div class="h-11 rounded-lg bg-skeleton"></div>
+    </div>
+
+    <div
+      v-else-if="store.items.length === 0"
+      class="rounded-[10px] border border-dashed border-border px-4 py-12 text-center text-sm text-muted"
+    >
+      Nenhum item cadastrado ainda.
+    </div>
+
+    <ItemsTable v-else :items="store.items" />
+  </div>
 </template>

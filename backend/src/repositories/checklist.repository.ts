@@ -1,5 +1,11 @@
 import { pool } from '../config/db.js';
-import type { Checklist, ChecklistItem, ChecklistStatus, ChecklistWithItems } from '../types/checklist.js';
+import type {
+  Checklist,
+  ChecklistItem,
+  ChecklistStatus,
+  ChecklistSummary,
+  ChecklistWithItems,
+} from '../types/checklist.js';
 import type { Item } from '../types/item.js';
 
 interface CreateChecklistParams {
@@ -11,17 +17,25 @@ interface CreateChecklistParams {
 
 const CHECKLIST_COLUMNS = 'id, name, description, status, created_at';
 
+const CHECKLIST_SUMMARY_QUERY = `
+  SELECT
+    checklists.id, checklists.name, checklists.description, checklists.status, checklists.created_at,
+    COUNT(checklist_items.item_id)::int AS item_count
+  FROM checklists
+  LEFT JOIN checklist_items ON checklist_items.checklist_id = checklists.id
+`;
+
 export const checklistRepository = {
-  async findAll(): Promise<Checklist[]> {
-    const result = await pool.query<Checklist>(
-      `SELECT ${CHECKLIST_COLUMNS} FROM checklists ORDER BY id`,
+  async findAll(): Promise<ChecklistSummary[]> {
+    const result = await pool.query<ChecklistSummary>(
+      `${CHECKLIST_SUMMARY_QUERY} GROUP BY checklists.id ORDER BY checklists.id`,
     );
     return result.rows;
   },
 
-  async findReady(): Promise<Checklist[]> {
-    const result = await pool.query<Checklist>(
-      `SELECT ${CHECKLIST_COLUMNS} FROM checklists WHERE status = 'READY' ORDER BY id`,
+  async findReady(): Promise<ChecklistSummary[]> {
+    const result = await pool.query<ChecklistSummary>(
+      `${CHECKLIST_SUMMARY_QUERY} WHERE checklists.status = 'READY' GROUP BY checklists.id ORDER BY checklists.id`,
     );
     return result.rows;
   },

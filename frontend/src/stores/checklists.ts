@@ -8,7 +8,7 @@ import {
   setItemExecutionResult as setItemExecutionResultRequest,
 } from '../services/checklists';
 import type {
-  Checklist,
+  ChecklistSummary,
   ChecklistWithItems,
   CreateChecklistPayload,
   ExecutionResult,
@@ -26,7 +26,7 @@ export const useChecklistsStore = defineStore('checklists', () => {
   const loading = ref(false);
   const error = ref<string | null>(null);
 
-  const availableChecklists = ref<Checklist[]>([]);
+  const availableChecklists = ref<ChecklistSummary[]>([]);
   const availableLoading = ref(false);
   const availableError = ref<string | null>(null);
 
