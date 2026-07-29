@@ -1,4 +1,4 @@
-# 📋 PAC Checklist
+# 📋 PAC Checklist Web
 
 <p align="center">
   <a href="https://github.com/lucas-h-rosa/pac-checklist-web">
@@ -35,15 +35,13 @@ prontos com seus detalhes, e execução de checklist marcando cada item como
 
 ## ✨ Principais Funcionalidades
 
-- ✅ Cadastro e listagem de itens de verificação.
-- 📝 Montagem de checklists a partir dos itens já cadastrados, com status Rascunho/Pronto.
-- 📂 Listagem dos checklists prontos, em cards, com detalhe individual.
-- ▶️ Execução de checklist: marcar cada item como Conforme/Não conforme, com resumo ao concluir.
-- 🛡️ Validação de entrada (Zod) e error handler global — nenhum erro cru chega ao frontend.
-- 🐳 Docker Compose com os três serviços, validado de ponta a ponta.
-- 🧪 Testes automatizados (Vitest) nos services com maior regra de negócio.
-
-> Detalhes completos, inclusive o que **não** foi implementado e por quê, na seção [✅ Funcionalidades](#-funcionalidades).
+- Cadastro e listagem de itens de verificação.
+- Montagem de checklists a partir dos itens já cadastrados, com status Rascunho/Pronto.
+- Listagem dos checklists prontos, em cards, com detalhe individual.
+- Execução de checklist: marcar cada item como Conforme/Não conforme, com resumo ao concluir.
+- Validação de entrada (Zod) e error handler global — nenhum erro cru chega ao frontend.
+- Docker Compose com os três serviços, validado de ponta a ponta.
+- Testes automatizados (Vitest) nos services com maior regra de negócio.
 
 ---
 
@@ -210,9 +208,7 @@ docker compose exec backend npm run db:setup:prod
 
 > `db:setup:prod` roda o script já compilado, já que a imagem de runtime não inclui `tsx` — dependência de dev usada apenas por `db:setup` localmente.
 
-> **⚠️ Porta 5432 em uso?** Se você já tem um PostgreSQL local rodando (ex.: para o fluxo sem Docker), o serviço `db` falha ao subir. Ajuste `DB_PORT` no `.env` da raiz para outra porta (ex. `5433`) antes de `docker compose up` — só muda a porta exposta no host; a comunicação interna `backend -> db` continua na 5432 de qualquer forma, pois é fixa no `docker-compose.yml`. **Depois de editar o `.env`, rode `docker compose up -d` de novo** para os containers pegarem o novo valor — só editar o arquivo não afeta um container já criado.
-
-✅ Validado de ponta a ponta (`docker compose up --build`, aplicação do schema, e o fluxo completo de cadastro de item → checklist → disponíveis → execução, pelo navegador em `localhost:8080`). Essa validação já pegou um bug real: a imagem `postgres:18-alpine` mudou a convenção de onde o volume de dados deve ser montado (`/var/lib/postgresql`, não mais `/var/lib/postgresql/data`) — corrigido no `docker-compose.yml`.
+> **Porta 5432 em uso?** Se você já tem um PostgreSQL local rodando (ex.: para o fluxo sem Docker), o serviço `db` falha ao subir. Ajuste `DB_PORT` no `.env` da raiz para outra porta (ex. `5433`) antes de `docker compose up` — só muda a porta exposta no host; a comunicação interna `backend -> db` continua na 5432 de qualquer forma, pois é fixa no `docker-compose.yml`. **Depois de editar o `.env`, rode `docker compose up -d` de novo** para os containers pegarem o novo valor — só editar o arquivo não afeta um container já criado.
 
 ---
 
@@ -323,32 +319,31 @@ pac-checklist-web/
 
 ### Concluídas
 
-- Cadastro e listagem de itens (`POST/GET /items`).
-- Cadastro de checklist com nome, descrição opcional, status (Rascunho/Pronto) e seleção de múltiplos itens já cadastrados (`POST /checklists`).
-- Listagem de todos os checklists (`GET /checklists`) e apenas os prontos (`GET /checklists/available`), cada um com a contagem de itens vinculados (`item_count`).
-- Detalhe de um checklist, com itens vinculados (`GET /checklists/:id`).
-- **Execução de checklist (diferencial):** ao visualizar um checklist pronto, um botão "Executar checklist" (ou "Executar novamente o checklist", se já houver respostas salvas) habilita marcar cada item como Conforme ou Não conforme (`PUT /checklists/:checklistId/items/:itemId/result`), persistido em `checklist_item_executions`; "Concluir execução" fecha o modo de marcação e mostra um resumo (N conforme / N não conforme). Só é permitido para checklists com status Pronto, e apenas para itens que de fato pertencem ao checklist — ambas as regras validadas no service, com mensagens específicas. Marcar novamente o mesmo item substitui o resultado anterior (guarda o estado atual, não um histórico) — o resumo e os ícones de cada item refletem o estado persistido, então sobrevivem a um reload da página.
-- Validação de entrada (Zod) em todos os endpoints de escrita, com mensagens específicas por campo, em português.
-- Error handler global — nenhum erro cru do banco/framework chega ao frontend.
-- Frontend completo: Dashboard, cadastro de itens, cadastro de checklist (com checkboxes), checklists disponíveis (cards) e detalhe (com o fluxo de execução) — todos consumindo a API real, com estados de loading/erro tratados. Layout implementado a partir de um design de referência (Claude Design), com paleta, tipografia (Inter) e componentização próprios.
-- Docker Compose com os três serviços, validado de ponta a ponta (ver [Via Docker](#via-docker)).
-- Casos de borda revisados: item duplicado (índice único case-insensitive em `items.description`, retornando 409 com mensagem clara), limites de tamanho em descrição de item (500) e nome/descrição de checklist (200/2000), checklist sem itens (`itemIds` exige ao menos 1), `itemIds` repetidos na mesma requisição (deduplicados antes de persistir).
-- Testes automatizados (Vitest) nos `services` com maior regra de negócio — `checklist.service` (validação/dedup de `itemIds`, normalização de descrição) e `checklistExecution.service` (checklist inexistente, não-Pronto, item fora do checklist, caminho de sucesso) — e um teste leve em `item.service`, com o repository mockado em todos. `cd backend && npm run test`.
+- Cadastro e listagem de itens de verificação.
+- Cadastro de checklist com nome, descrição opcional, status (Rascunho/Pronto) e seleção de itens já cadastrados.
+- Listagem de todos os checklists e de apenas os prontos, com a contagem de itens em cada card.
+- Detalhe de um checklist, com os itens vinculados.
+- Execução de checklist: marcar cada item como Conforme ou Não conforme, com resumo ao concluir. Só disponível para checklists prontos, e as respostas ficam salvas mesmo depois de recarregar a página.
+- Validação de entrada em todos os endpoints de escrita, com mensagens específicas por campo, e um error handler global — nenhum erro cru do banco ou do framework chega ao frontend.
+- Frontend completo (Dashboard, itens, cadastro de checklist, disponíveis e detalhe) consumindo a API real, com estados de carregamento e erro tratados.
+- Docker Compose com os três serviços, testado de ponta a ponta.
+- Testes automatizados (Vitest) nos services com a regra de negócio mais relevante.
 
 ### Não concluídas (diferenciais)
 
-- **Deploy:** ver seção [🌐 Deploy](#-deploy).
-
-Itens explicitamente fora de escopo (não implementados por definição do desafio): autenticação/login, edição ou exclusão de itens/checklists, ordenação de itens dentro de um checklist, dashboard de relatórios, histórico de alterações.
+- **Deploy:** ver seção [Deploy](#-deploy).
 
 ---
 
 ## 🔭 Melhorias futuras
 
+- Autenticação e controle de acesso por usuário.
+- Edição e exclusão de itens e checklists.
+- Ordenação personalizada dos itens dentro de um checklist.
+- Dashboard com relatórios e indicadores de execução.
+- Histórico de alterações e auditoria.
 - Paginação nas listagens de itens e checklists.
-- Confirmação/feedback visual mais rico no frontend (toasts em vez de texto inline).
-- Ampliar a cobertura de testes: integração nos `repositories` contra um banco de teste, e E2E nas páginas principais do frontend.
-- CI (lint + build + testes) rodando em pull requests.
+- Feedback visual mais rico no frontend (toasts em vez de texto inline).
 
 ---
 
