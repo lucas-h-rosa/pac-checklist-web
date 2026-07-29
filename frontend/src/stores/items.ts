@@ -15,31 +15,32 @@ function extractErrorMessage(err: unknown): string {
 export const useItemsStore = defineStore('items', () => {
   const items = ref<Item[]>([]);
   const loading = ref(false);
-  const error = ref<string | null>(null);
+  const loadError = ref<string | null>(null);
+  const formError = ref<string | null>(null);
 
   async function load(): Promise<void> {
     loading.value = true;
-    error.value = null;
+    loadError.value = null;
     try {
       items.value = await fetchItems();
     } catch (err) {
-      error.value = extractErrorMessage(err);
+      loadError.value = extractErrorMessage(err);
     } finally {
       loading.value = false;
     }
   }
 
   async function add(description: string): Promise<boolean> {
-    error.value = null;
+    formError.value = null;
     try {
       const item = await createItemRequest({ description });
       items.value.push(item);
       return true;
     } catch (err) {
-      error.value = extractErrorMessage(err);
+      formError.value = extractErrorMessage(err);
       return false;
     }
   }
 
-  return { items, loading, error, load, add };
+  return { items, loading, loadError, formError, load, add };
 });

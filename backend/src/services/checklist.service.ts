@@ -1,15 +1,15 @@
 import { checklistRepository } from '../repositories/checklist.repository.js';
 import { itemRepository } from '../repositories/item.repository.js';
 import { AppError } from '../utils/AppError.js';
-import type { Checklist, ChecklistWithItems } from '../types/checklist.js';
+import type { ChecklistSummary, ChecklistWithItems } from '../types/checklist.js';
 import type { CreateChecklistInput } from '../schemas/checklist.schema.js';
 
 export const checklistService = {
-  async list(): Promise<Checklist[]> {
+  async list(): Promise<ChecklistSummary[]> {
     return checklistRepository.findAll();
   },
 
-  async listReady(): Promise<Checklist[]> {
+  async listReady(): Promise<ChecklistSummary[]> {
     return checklistRepository.findReady();
   },
 

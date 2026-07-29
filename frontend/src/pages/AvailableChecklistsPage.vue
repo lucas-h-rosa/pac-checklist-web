@@ -11,21 +11,34 @@ onMounted(() => {
 </script>
 
 <template>
-  <main class="mx-auto max-w-4xl px-4 py-8">
-    <h1 class="mb-6 text-xl font-semibold text-gray-800">Checklists disponíveis</h1>
+  <div>
+    <h1 class="mb-6 text-[22px] font-bold text-ink">Checklists disponíveis</h1>
 
-    <p v-if="store.availableError" class="mb-4 text-sm text-red-600">{{ store.availableError }}</p>
-    <p v-if="store.availableLoading" class="text-sm text-gray-500">Carregando...</p>
-    <p v-else-if="store.availableChecklists.length === 0" class="text-sm text-gray-400">
+    <div
+      v-if="store.availableError"
+      class="rounded-lg border border-[rgba(234,73,46,0.25)] bg-[rgba(234,73,46,0.08)] px-4 py-3.5 text-[13.5px] text-danger"
+    >
+      Não foi possível carregar os checklists disponíveis.
+    </div>
+
+    <div v-else-if="store.availableLoading" class="grid gap-4" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr))">
+      <div class="h-[120px] rounded-[10px] bg-skeleton"></div>
+      <div class="h-[120px] rounded-[10px] bg-skeleton"></div>
+    </div>
+
+    <div
+      v-else-if="store.availableChecklists.length === 0"
+      class="rounded-[10px] border border-dashed border-border px-4 py-12 text-center text-sm text-muted"
+    >
       Nenhum checklist pronto no momento.
-    </p>
+    </div>
 
-    <div v-else class="grid gap-4 sm:grid-cols-2">
+    <div v-else class="grid gap-4" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr))">
       <ChecklistCard
         v-for="checklist in store.availableChecklists"
         :key="checklist.id"
         :checklist="checklist"
       />
     </div>
-  </main>
+  </div>
 </template>

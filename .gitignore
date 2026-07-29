@@ -23,3 +23,6 @@ Thumbs.db
 
 # TypeScript
 *.tsbuildinfo
+
+# Instruções internas de AI-assisted development, não faz parte do entregável
+CLAUDE.md
