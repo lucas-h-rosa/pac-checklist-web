@@ -1,4 +1,11 @@
 <script setup lang="ts">
+/**
+ * Tela "Checklists disponíveis": mostra somente os checklists com status Pronto.
+ *
+ * O filtro é feito pelo backend (endpoint /checklists/available), não aqui — um
+ * filtro no frontend traria os rascunhos pela rede e dependeria do cliente para
+ * não exibi-los.
+ */
 import { onMounted } from 'vue';
 import { useChecklistsStore } from '../stores/checklists';
 import ChecklistCard from '../components/ChecklistCard.vue';

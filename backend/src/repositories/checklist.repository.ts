@@ -17,6 +17,14 @@ interface CreateChecklistParams {
 
 const CHECKLIST_COLUMNS = 'id, name, description, status, created_at';
 
+/**
+ * Query base das listagens, com a contagem de itens vinculados.
+ *
+ * LEFT JOIN (e não INNER) para que um checklist sem itens ainda apareça, com
+ * item_count = 0. O `::int` é necessário porque COUNT() no Postgres retorna
+ * bigint, que o driver `pg` entrega como string para não perder precisão — sem
+ * o cast, item_count chegaria como "2" em vez de 2 e quebraria a tipagem.
+ */
 const CHECKLIST_SUMMARY_QUERY = `
   SELECT
     checklists.id, checklists.name, checklists.description, checklists.status, checklists.created_at,
@@ -25,7 +33,9 @@ const CHECKLIST_SUMMARY_QUERY = `
   LEFT JOIN checklist_items ON checklist_items.checklist_id = checklists.id
 `;
 
+/** Acesso às tabelas `checklists` e `checklist_items`. */
 export const checklistRepository = {
+  /** Todos os checklists, independente do status. */
   async findAll(): Promise<ChecklistSummary[]> {
     const result = await pool.query<ChecklistSummary>(
       `${CHECKLIST_SUMMARY_QUERY} GROUP BY checklists.id ORDER BY checklists.id`,
@@ -33,6 +43,11 @@ export const checklistRepository = {
     return result.rows;
   },
 
+  /**
+   * Apenas os checklists prontos — é o que alimenta a tela "Checklists
+   * disponíveis". O filtro por status fica no SQL, e não em memória, para não
+   * trazer rascunhos do banco à toa.
+   */
   async findReady(): Promise<ChecklistSummary[]> {
     const result = await pool.query<ChecklistSummary>(
       `${CHECKLIST_SUMMARY_QUERY} WHERE checklists.status = 'READY' GROUP BY checklists.id ORDER BY checklists.id`,
@@ -40,6 +55,15 @@ export const checklistRepository = {
     return result.rows;
   },
 
+  /**
+   * Checklist com seus itens e o resultado de cada um.
+   *
+   * São duas queries em vez de um único JOIN com todas as colunas: o JOIN
+   * traria os dados do checklist repetidos em cada linha de item, e ainda
+   * exigiria agrupar manualmente o resultado em memória. Com duas queries o
+   * mapeamento é direto. Retorna null quando o checklist não existe — quem
+   * decide que isso é um 404 é o service, não o repository.
+   */
   async findById(id: number): Promise<ChecklistWithItems | null> {
     const checklistResult = await pool.query<Checklist>(
       `SELECT ${CHECKLIST_COLUMNS} FROM checklists WHERE id = $1`,
@@ -50,6 +74,8 @@ export const checklistRepository = {
       return null;
     }
 
+    // LEFT JOIN com as execuções: itens ainda não verificados vêm com
+    // result = null, em vez de simplesmente desaparecerem da lista.
     const itemsResult = await pool.query<ChecklistItem>(
       `SELECT items.id, items.description, items.created_at, executions.result
        FROM items
@@ -65,6 +91,16 @@ export const checklistRepository = {
     return { ...checklist, items: itemsResult.rows };
   },
 
+  /**
+   * Cria o checklist e vincula os itens selecionados.
+   *
+   * Roda dentro de uma transação porque são dois INSERTs que precisam valer como
+   * uma operação só: se o vínculo dos itens falhar, o checklist não pode ficar
+   * salvo pela metade (sem nenhum item, contrariando a regra de "ao menos um").
+   * Por isso usamos um client dedicado do pool — BEGIN/COMMIT valem por conexão,
+   * então emitir os comandos direto no pool poderia espalhá-los por conexões
+   * diferentes e não formar uma transação de fato.
+   */
   async create(params: CreateChecklistParams): Promise<ChecklistWithItems> {
     const client = await pool.connect();
 
@@ -79,6 +115,9 @@ export const checklistRepository = {
       );
       const checklist = checklistResult.rows[0]!;
 
+      // Monta um VALUES com um par ($1, $N) por item, para inserir todos os
+      // vínculos numa única query em vez de um INSERT por item. $1 é sempre o
+      // checklist_id; os itens começam em $2.
       const itemValues = params.itemIds.map((_, index) => `($1, $${index + 2})`).join(', ');
       await client.query(
         `INSERT INTO checklist_items (checklist_id, item_id) VALUES ${itemValues}`,
@@ -100,6 +139,8 @@ export const checklistRepository = {
       await client.query('ROLLBACK');
       throw error;
     } finally {
+      // release() sempre, mesmo em erro: sem isso a conexão não volta ao pool e
+      // o pool acaba esgotado depois de algumas falhas.
       client.release();
     }
   },

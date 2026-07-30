@@ -1,9 +1,19 @@
 <script setup lang="ts">
+/**
+ * Formulário de cadastro de item.
+ *
+ * Componente de apresentação: mantém apenas o estado do próprio campo e emite a
+ * descrição para o pai, que decide o que fazer (chamar a store, tratar erro).
+ * Não conhece a API nem a store, então pode ser reaproveitado ou testado
+ * isoladamente.
+ */
 import { ref, computed } from 'vue';
 
 const emit = defineEmits<{ submit: [description: string] }>();
 
 const description = ref('');
+// Bloqueia o envio de descrição vazia ou só com espaços. É uma checagem de UX —
+// o backend valida a mesma regra, já que o cliente nunca é fonte de verdade.
 const isDisabled = computed(() => description.value.trim().length === 0);
 
 function handleSubmit(): void {
@@ -12,6 +22,8 @@ function handleSubmit(): void {
     return;
   }
   emit('submit', trimmed);
+  // Limpa o campo para o próximo cadastro, já que a lista abaixo dá o retorno
+  // visual de que o item foi criado.
   description.value = '';
 }
 </script>

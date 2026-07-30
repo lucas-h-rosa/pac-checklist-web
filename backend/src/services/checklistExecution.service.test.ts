@@ -1,3 +1,14 @@
+/**
+ * Testes do service de execução — o que tem mais regra de negócio no projeto.
+ *
+ * Os repositories são mockados para testar as regras isoladamente, sem precisar
+ * de um banco de verdade: os testes rodam em milissegundos e falham por causa da
+ * regra, não por infraestrutura indisponível.
+ *
+ * Além do caminho de sucesso, cada validação tem um teste que confirma também que
+ * a escrita *não* aconteceu (upsert não chamado) — sem isso, um bug que lançasse
+ * o erro depois de já ter gravado passaria despercebido.
+ */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { checklistExecutionService } from './checklistExecution.service.js';
 import { checklistRepository } from '../repositories/checklist.repository.js';
@@ -19,6 +30,11 @@ vi.mock('../repositories/checklistExecution.repository.js', () => ({
   },
 }));
 
+/**
+ * Fábrica de checklist para os testes. O `overrides` permite que cada teste
+ * altere só o que importa para o seu cenário (ex.: status DRAFT), mantendo o
+ * resto num estado válido.
+ */
 function fakeChecklist(overrides: Partial<ChecklistWithItems> = {}): ChecklistWithItems {
   return {
     id: 1,

@@ -1,4 +1,11 @@
 <script setup lang="ts">
+/**
+ * Dashboard: ponto de entrada com atalhos para as três áreas do sistema.
+ *
+ * Os cards ficam num array em vez de repetidos no template — o `v-for` evita
+ * duplicar a mesma marcação três vezes, e adicionar uma área nova é só incluir
+ * um item aqui.
+ */
 const cards = [
   {
     to: '/items',

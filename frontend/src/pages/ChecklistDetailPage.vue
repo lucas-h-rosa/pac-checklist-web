@@ -1,4 +1,17 @@
 <script setup lang="ts">
+/**
+ * Tela de detalhe do checklist: nome, descrição, itens vinculados e a execução
+ * (marcar cada item como Conforme / Não conforme).
+ *
+ * Sobre o "modo execução": é apenas um estado de interface que decide se os
+ * botões de marcação aparecem. Ele não representa uma execução no banco — cada
+ * clique já é persistido imediatamente. "Concluir execução" só fecha o modo de
+ * marcação; nada é enviado nesse momento.
+ *
+ * Consequência importante: o resumo e os ícones derivam dos dados persistidos
+ * (`item.result`), não desse estado local. Por isso continuam corretos depois de
+ * recarregar a página ou voltar para o checklist outro dia.
+ */
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { useChecklistsStore } from '../stores/checklists';
@@ -10,15 +23,25 @@ const executionMode = ref(false);
 
 onMounted(() => {
   const id = Number(route.params.id);
+  // Começa fora do modo execução: ao abrir o checklist, o usuário primeiro vê o
+  // conteúdo, e só entra em execução se quiser.
   executionMode.value = false;
   void store.loadById(id);
 });
 
+// `?? []` evita erro enquanto o checklist ainda está carregando (selectedChecklist
+// é null nesse intervalo).
 const items = computed(() => store.selectedChecklist?.items ?? []);
+
+// Habilita "Concluir execução" só quando nenhum item ficou sem resposta.
 const allAnswered = computed(
   () => items.value.length > 0 && items.value.every((item) => item.result !== null),
 );
+
+// Indica que o checklist já foi executado ao menos parcialmente. Controla a
+// exibição do resumo e o texto do botão ("Executar" vs "Executar novamente").
 const anyAnswered = computed(() => items.value.some((item) => item.result !== null));
+
 const okCount = computed(() => items.value.filter((item) => item.result === 'CONFORME').length);
 const nokCount = computed(() => items.value.filter((item) => item.result === 'NAO_CONFORME').length);
 
@@ -31,6 +54,13 @@ function startExecution(): void {
   executionMode.value = true;
 }
 
+/**
+ * Sai do modo de marcação.
+ *
+ * Não há chamada à API aqui porque cada resposta já foi salva no momento do
+ * clique — o botão serve para o usuário sinalizar que terminou e voltar à
+ * visualização com o resumo.
+ */
 function concludeExecution(): void {
   executionMode.value = false;
 }

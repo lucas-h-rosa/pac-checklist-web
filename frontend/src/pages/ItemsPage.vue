@@ -1,4 +1,11 @@
 <script setup lang="ts">
+/**
+ * Tela de itens: cadastro + listagem.
+ *
+ * A página orquestra (store + componentes) e cuida dos estados da tela —
+ * carregando, erro, vazio e lista. Formulário e tabela ficam em componentes
+ * separados, sem saber da existência da store.
+ */
 import { onMounted } from 'vue';
 import { useItemsStore } from '../stores/items';
 import ItemForm from '../components/ItemForm.vue';
@@ -6,6 +13,8 @@ import ItemsTable from '../components/ItemsTable.vue';
 
 const store = useItemsStore();
 
+// `void` explicita que a promise não é aguardada de propósito: o onMounted é
+// sincrono e a store já expõe o estado de loading para a tela reagir.
 onMounted(() => {
   void store.load();
 });

@@ -5,6 +5,13 @@ import {
   checklistItemParamsSchema,
 } from '../schemas/checklistExecution.schema.js';
 
+/**
+ * Registra o resultado de um item na execução do checklist.
+ *
+ * Valida params e corpo separadamente (são schemas distintos, com mensagens
+ * próprias) e devolve o que foi gravado, para o frontend confirmar o estado sem
+ * precisar refazer um GET do checklist inteiro.
+ */
 export async function setChecklistItemResult(
   request: FastifyRequest,
   reply: FastifyReply,

@@ -1,3 +1,8 @@
+/**
+ * Testes do service de checklists, com foco nas três regras que ele aplica antes
+ * de gravar: validar que os itens existem, deduplicar ids repetidos e normalizar
+ * descrição vazia para null.
+ */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { checklistService } from './checklist.service.js';
 import { checklistRepository } from '../repositories/checklist.repository.js';

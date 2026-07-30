@@ -1,4 +1,12 @@
 <script setup lang="ts">
+/**
+ * Formulário de criação de checklist: nome, descrição opcional, status e
+ * seleção múltipla de itens.
+ *
+ * Recebe os itens disponíveis por prop e emite o payload pronto — a chamada à
+ * API fica na página. Todo o estado do formulário é local, o que evita sujar a
+ * store com dados de um rascunho que pode nem ser enviado.
+ */
 import { ref, computed } from 'vue';
 import type { Item } from '../types/item';
 import type { ChecklistStatus, CreateChecklistPayload } from '../types/checklist';
@@ -8,15 +16,26 @@ const emit = defineEmits<{ submit: [payload: CreateChecklistPayload] }>();
 
 const name = ref('');
 const description = ref('');
+// Rascunho é o padrão: evita publicar um checklist na área de disponíveis sem a
+// escolha consciente do usuário.
 const status = ref<ChecklistStatus>('DRAFT');
 const selectedItemIds = ref<number[]>([]);
+// Referência ao textarea para ajustar a altura conforme o texto (autoGrow).
 const descriptionRef = ref<HTMLTextAreaElement | null>(null);
 
+// Mesmas duas regras que o backend exige: nome preenchido e ao menos um item.
+// Serve para desabilitar o botão, dando o feedback antes do envio.
 const isValid = computed(() => name.value.trim().length > 0 && selectedItemIds.value.length > 0);
 const selectedCountLabel = computed(
   () => `${selectedItemIds.value.length} de ${props.items.length} selecionados`,
 );
 
+/**
+ * Adiciona/remove um item da seleção.
+ *
+ * Guardamos apenas os ids (e não os itens inteiros) porque é exatamente o que a
+ * API espera receber em `itemIds`.
+ */
 function toggleItem(id: number, checked: boolean): void {
   if (checked) {
     selectedItemIds.value.push(id);
@@ -25,6 +44,13 @@ function toggleItem(id: number, checked: boolean): void {
   }
 }
 
+/**
+ * Faz o textarea crescer conforme o conteúdo, em vez de exibir barra de rolagem.
+ *
+ * O `height = 'auto'` antes de ler o scrollHeight é necessário: sem isso o
+ * scrollHeight ficaria preso à altura já definida e o campo nunca diminuiria ao
+ * apagar texto. O Math.max preserva a altura mínima do layout.
+ */
 function autoGrow(): void {
   const el = descriptionRef.value;
   if (!el) {
@@ -40,12 +66,15 @@ function handleSubmit(): void {
   }
   emit('submit', {
     name: name.value.trim(),
+    // Descrição vazia é omitida (undefined) em vez de enviada como "": o campo é
+    // opcional, e o backend normaliza a ausência para NULL.
     description: description.value.trim() || undefined,
     status: status.value,
     itemIds: selectedItemIds.value,
   });
 }
 
+/** Limpa o formulário, incluindo a altura manual do textarea. */
 function reset(): void {
   name.value = '';
   description.value = '';
@@ -56,6 +85,8 @@ function reset(): void {
   }
 }
 
+// Exposto para a página chamar após um cadastro bem-sucedido. O componente
+// controla o próprio estado; o pai apenas sinaliza "deu certo, pode limpar".
 defineExpose({ reset });
 </script>
 

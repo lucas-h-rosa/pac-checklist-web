@@ -1,3 +1,10 @@
+# =============================================================================
+# Ambiente completo para desenvolvimento local: banco + API + frontend.
+#
+# Sobe tudo com `docker compose up --build`, sem precisar ter Node nem PostgreSQL
+# instalados na máquina. As portas e credenciais vêm do .env da raiz.
+# =============================================================================
+
 services:
   db:
     image: postgres:18-alpine
@@ -7,10 +14,19 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: ${DB_NAME}
     ports:
+      # Porta configurável porque a 5432 costuma estar ocupada por um Postgres
+      # instalado na máquina. Muda apenas a porta no host — internamente os
+      # outros serviços continuam falando com db:5432.
       - '${DB_PORT:-5432}:5432'
     volumes:
+      # Volume nomeado para os dados sobreviverem a `docker compose down`.
+      # O caminho é /var/lib/postgresql (sem /data): a imagem do Postgres 18
+      # gerencia um subdiretório versionado por conta própria e falha se o volume
+      # for montado direto em /data, como era o padrão até a versão 17.
       - pac_checklist_db_data:/var/lib/postgresql
     healthcheck:
+      # pg_isready confirma que o banco aceita conexões, não apenas que o
+      # container está rodando — é o que o depends_on abaixo aguarda.
       test: ['CMD-SHELL', 'pg_isready -U ${DB_USER} -d ${DB_NAME}']
       interval: 5s
       timeout: 5s
@@ -21,9 +37,13 @@ services:
     restart: unless-stopped
     depends_on:
       db:
+        # service_healthy (e não apenas service_started): o backend valida as
+        # variáveis e abre o pool no boot, então subir antes do banco aceitar
+        # conexões causaria falha na primeira requisição.
         condition: service_healthy
     environment:
       PORT: ${BACKEND_PORT:-3000}
+      # 'db' é o nome do serviço, resolvido pelo DNS interno do Compose.
       DB_HOST: db
       DB_PORT: 5432
       DB_NAME: ${DB_NAME}
@@ -36,6 +56,9 @@ services:
     build:
       context: ./frontend
       args:
+        # Passado como build arg porque o Vite embute o valor no bundle (ver
+        # comentário no Dockerfile do frontend). É a URL que o navegador vai
+        # chamar, por isso localhost e não o nome do serviço.
         VITE_API_URL: ${VITE_API_URL:-http://localhost:3000}
     restart: unless-stopped
     depends_on:

@@ -1,3 +1,10 @@
+/**
+ * Testes do service de itens.
+ *
+ * Cobertura deliberadamente enxuta: este service não tem regra própria (a
+ * validação está no schema Zod e a unicidade no banco), então os testes apenas
+ * garantem que ele delega corretamente ao repository.
+ */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { itemService } from './item.service.js';
 import { itemRepository } from '../repositories/item.repository.js';

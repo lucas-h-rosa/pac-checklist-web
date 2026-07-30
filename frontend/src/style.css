@@ -1,3 +1,14 @@
+/*
+ * Estilos globais e tokens de design.
+ *
+ * O Tailwind v4 é configurado direto no CSS (bloco @theme), sem
+ * tailwind.config.js: as variáveis declaradas aqui viram utilitários
+ * automaticamente (--color-primary => bg-primary, text-primary, border-primary).
+ *
+ * Concentrar a paleta e a tipografia neste arquivo mantém a identidade visual em
+ * um só lugar — trocar a cor primária do sistema é uma linha, não uma busca por
+ * hex code espalhado nos componentes.
+ */
 @import 'tailwindcss';
 
 @theme {
@@ -16,10 +27,12 @@
   --color-disabled-text: #a89f8e;
 
   /*
-   * success/draft/danger are used at different background/border opacities
-   * depending on context (banners vs. pills) — only the solid text colors
-   * are shared theme tokens; components use arbitrary rgba() values for
-   * their own background/border tints.
+   * Cores semânticas (sucesso / rascunho / erro).
+   *
+   * Só as cores sólidas de texto são tokens: os fundos e bordas dessas mesmas
+   * cores mudam de opacidade conforme o contexto (um banner de erro é mais suave
+   * que uma pill de "Não conforme"), então ficam como rgba() no componente em
+   * vez de virarem uma dúzia de tokens quase iguais.
    */
   --color-success: #2f5a0d;
   --color-draft: #7a5306;

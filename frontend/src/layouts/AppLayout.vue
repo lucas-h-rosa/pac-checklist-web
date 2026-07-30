@@ -1,4 +1,10 @@
 <script setup lang="ts">
+/**
+ * Layout compartilhado: navegação no topo + área de conteúdo com o <RouterView>.
+ *
+ * Ter o layout aqui (e não repetido em cada página) garante navegação e
+ * espaçamento consistentes em todas as telas.
+ */
 import { useRoute } from 'vue-router';
 
 const route = useRoute();
@@ -10,6 +16,14 @@ const links = [
   { to: '/checklists', label: 'Checklists disponíveis' },
 ];
 
+/**
+ * Comparação exata do path para destacar o link ativo.
+ *
+ * Exata, e não `startsWith`, porque "/checklists" é prefixo de
+ * "/checklists/new": com startsWith os dois links ficariam destacados ao mesmo
+ * tempo. (O `RouterLink` tem classes automáticas de ativo, mas elas seguem essa
+ * mesma lógica de prefixo — daí a checagem própria.)
+ */
 function isActive(to: string): boolean {
   return route.path === to;
 }
