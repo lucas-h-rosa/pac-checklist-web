@@ -25,6 +25,17 @@
 > **Lucas Hochmann Rosa** como desafio técnico de processo seletivo para
 > Desenvolvedor Full Stack.
 
+<p align="center">
+  <a href="https://pac-checklist-web.vercel.app">
+    <img src="https://img.shields.io/badge/🚀_Acessar_aplicação-pac--checklist--web.vercel.app-000000?style=for-the-badge">
+  </a>
+</p>
+
+<p align="center">
+  <sub>O backend está no free tier do Render e "hiberna" quando fica sem uso -<br>
+  o primeiro acesso pode levar até ~1 minuto para responder. Detalhes em <a href="#-deploy">Deploy</a>.</sub>
+</p>
+
 ---
 
 ## 📌 Visão Geral
@@ -349,11 +360,22 @@ pac-checklist-web/
 
 ## 🌐 Deploy
 
-Ainda não implantado em hospedagem. O plano, se/quando for feito, é:
+A aplicação está publicada e funcional:
 
-- **Banco:** [Neon](https://neon.tech) (Postgres serverless, free tier persistente) - aplicar `backend/db/schema.sql` via `npm run db:setup:prod`, com `DB_HOST`/`DB_PORT`/`DB_NAME`/`DB_USER`/`DB_PASSWORD` apontando para a instância Neon.
-- **Backend:** [Render](https://render.com) (free tier) - build command `npm install && npm run build`, start command `npm run start`, variáveis de ambiente conforme `backend/.env.example`. Free tier tem cold start: a primeira requisição após um período de inatividade pode levar alguns segundos.
-- **Frontend:** [Vercel](https://vercel.com) - build a partir de `frontend/`, variável `VITE_API_URL` apontando para a URL pública do backend no Render.
+| | URL |
+| --- | --- |
+| **Aplicação (frontend)** | <https://pac-checklist-web.vercel.app> |
+| **API (backend)** | <https://pac-checklist-web.onrender.com> |
+
+> ⏱️ **Primeiro acesso pode demorar.** O backend está no free tier do Render, que suspende a instância após um período sem uso. A primeira requisição "acorda" o serviço e pode levar de 30 a 60 segundos - as seguintes respondem normalmente. Se a listagem aparecer vazia ou com erro logo de início, aguarde alguns segundos e recarregue.
+
+Para conferir rapidamente se a API está de pé: <https://pac-checklist-web.onrender.com/health>
+
+### Como cada parte foi publicada
+
+- **Banco - [Neon](https://neon.tech)** (Postgres serverless, free tier persistente). O schema foi aplicado com `npm run db:setup` apontando as variáveis `DB_*` para a instância do Neon. Como o Neon exige TLS, existe a variável `DB_SSL=true` (ver `backend/.env.example`); em Postgres local ou Docker ela fica `false`. Não há URL pública para um banco de dados - o acesso é apenas por connection string, que por isso não está no repositório.
+- **Backend - [Render](https://render.com)** (free tier). Root directory `backend`, build command `npm install && npm run build`, start command `npm run start`, e as variáveis de ambiente conforme `backend/.env.example` (incluindo `DB_SSL=true`). A porta não precisa ser configurada: o Render injeta `PORT` e a aplicação a respeita.
+- **Frontend - [Vercel](https://vercel.com)**. Root directory `frontend`, com `VITE_API_URL` apontando para a URL do Render. Atenção: o Vite embute essa variável no bundle em tempo de build, então alterá-la exige um novo deploy para o valor passar a valer. O arquivo `frontend/vercel.json` redireciona todas as rotas para o `index.html` - sem isso, abrir ou recarregar uma URL interna (ex.: `/checklists/1`) retornaria 404, já que o roteamento é feito no cliente. É o equivalente ao `try_files` do `nginx.conf` usado no Docker.
 
 ---
 
