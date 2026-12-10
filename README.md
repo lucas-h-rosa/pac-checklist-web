@@ -21,6 +21,8 @@
   </a>
 </p>
 
+<p align="center">🇧🇷 Português · <a href="README.en.md">🇺🇸 English</a></p>
+
 > Sistema de cadastro e execução de checklists de autocontrole (PACs), feito por
 > **Lucas Hochmann Rosa** como desafio técnico de processo seletivo para
 > Desenvolvedor Full Stack.
