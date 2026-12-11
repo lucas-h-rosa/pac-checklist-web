@@ -381,6 +381,8 @@ Para conferir rapidamente se a API está de pé: <https://pac-checklist-web.onre
 
 ---
 
+**Créditos:** ícone do Pac-Man por [Icons8](https://icons8.com).
+
 ## 📄 Licença
 
 Licenciado sob [MIT](LICENSE). Uso, modificação e distribuição livres, mantendo o aviso de direitos autorais.

@@ -380,6 +380,9 @@ To quickly check that the API is up: <https://pac-checklist-web.onrender.com/hea
 
 ---
 
+
+**Credits:** Pac-Man icon by [Icons8](https://icons8.com).
+
 ## 📄 License
 
 Licensed under [MIT](LICENSE). Free use, modification and distribution, as long as the copyright notice is kept.
