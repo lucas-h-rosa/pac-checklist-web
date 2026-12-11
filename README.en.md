@@ -7,13 +7,13 @@
   <a href="https://www.linkedin.com/in/lucas-hochmann-rosa">
     <img src="https://img.shields.io/badge/LinkedIn-Lucas_Hochmann_Rosa-0A66C2?style=for-the-badge&logo=linkedin">
   </a>
-  <a href="#-technologies">
+  <a href="#-tech-stack">
     <img src="https://img.shields.io/badge/TypeScript-100%25-3178C6?style=for-the-badge&logo=typescript&logoColor=white">
   </a>
-  <a href="#-technologies">
+  <a href="#-tech-stack">
     <img src="https://img.shields.io/badge/Vue-3-4FC08D?style=for-the-badge&logo=vuedotjs&logoColor=white">
   </a>
-  <a href="#-technologies">
+  <a href="#-tech-stack">
     <img src="https://img.shields.io/badge/PostgreSQL-18-4169E1?style=for-the-badge&logo=postgresql&logoColor=white">
   </a>
   <a href="#-license">
@@ -48,7 +48,7 @@ marking each item as **Compliant**/**Non-compliant**.
 
 ---
 
-## ✨ Main Features
+## ✨ Key Features
 
 - Register and list inspection items.
 - Build checklists from already registered items, with Draft/Ready status.
@@ -62,17 +62,18 @@ marking each item as **Compliant**/**Non-compliant**.
 
 ## 🧭 Table of Contents
 
-- [Architecture](#-architecture)
-- [Technologies](#-technologies)
-- [Requirements](#-requirements)
-- [Environment variables](#-environment-variables)
-- [How to run](#-how-to-run)
-- [Database](#-database)
-- [Folder structure](#-folder-structure)
+- [Architecture](#️-architecture)
+- [Tech Stack](#-tech-stack)
+- [Requirements](#️-requirements)
+- [Environment Variables](#-environment-variables)
+- [Usage](#️-usage)
+- [Database](#️-database)
+- [Folder structure](#️-folder-structure)
 - [Technical decisions](#-technical-decisions)
-- [Features](#-features)
+- [Key Features implemented](#-key-features-implemented)
 - [Future improvements](#-future-improvements)
 - [Deploy](#-deploy)
+- [Author](#‍-author)
 - [License](#-license)
 
 ---
@@ -120,7 +121,7 @@ Each page stays thin: it fetches data through a store, hands it to components, a
 
 ---
 
-## 🧰 Technologies
+## 🧰 Tech Stack
 
 **Backend:** Node.js, TypeScript, Fastify, `@fastify/cors`, `pg` (official PostgreSQL driver, plain SQL), PostgreSQL, Zod, dotenv, ESLint + Prettier, Vitest.
 
@@ -144,7 +145,7 @@ To run with Docker:
 
 ---
 
-## 🔐 Environment variables
+## 🔐 Environment Variables
 
 Never commit a real `.env` with credentials - only the `.env.example` files, which document every required variable.
 
@@ -182,7 +183,7 @@ VITE_API_URL=http://localhost:3000
 
 ---
 
-## 🚀 How to run
+## ▶️ Usage
 
 ### Locally (without Docker)
 
@@ -331,7 +332,7 @@ pac-checklist-web/
 
 ---
 
-## ✅ Features
+## ✅ Key Features implemented
 
 ### Done
 
@@ -383,10 +384,6 @@ To quickly check that the API is up: <https://pac-checklist-web.onrender.com/hea
 
 **Credits:** Pac-Man icon by [Icons8](https://icons8.com).
 
-## 📄 License
-
-Licensed under [MIT](LICENSE). Free use, modification and distribution, as long as the copyright notice is kept.
-
 ---
 
 ## 👨‍💻 Author
@@ -397,3 +394,11 @@ Licensed under [MIT](LICENSE). Free use, modification and distribution, as long 
 - GitHub: <https://github.com/lucas-h-rosa>
 - LinkedIn: <https://www.linkedin.com/in/lucas-hochmann-rosa>
 - Email: contato.lucashrosa@gmail.com
+
+---
+
+## 📄 License
+
+Licensed under [MIT](LICENSE). Free use, modification and distribution, as long as the copyright notice is kept.
+
+---

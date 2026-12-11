@@ -7,17 +7,17 @@
   <a href="https://www.linkedin.com/in/lucas-hochmann-rosa">
     <img src="https://img.shields.io/badge/LinkedIn-Lucas_Hochmann_Rosa-0A66C2?style=for-the-badge&logo=linkedin">
   </a>
-  <a href="#-tecnologias-utilizadas">
+  <a href="#-tecnologias">
     <img src="https://img.shields.io/badge/TypeScript-100%25-3178C6?style=for-the-badge&logo=typescript&logoColor=white">
   </a>
-  <a href="#-tecnologias-utilizadas">
+  <a href="#-tecnologias">
     <img src="https://img.shields.io/badge/Vue-3-4FC08D?style=for-the-badge&logo=vuedotjs&logoColor=white">
   </a>
-  <a href="#-tecnologias-utilizadas">
+  <a href="#-tecnologias">
     <img src="https://img.shields.io/badge/PostgreSQL-18-4169E1?style=for-the-badge&logo=postgresql&logoColor=white">
   </a>
   <a href="#-licença">
-    <img src="https://img.shields.io/badge/License-MIT-2ea44f?style=for-the-badge">
+    <img src="https://img.shields.io/badge/Licença-MIT-2ea44f?style=for-the-badge">
   </a>
 </p>
 
@@ -49,7 +49,7 @@ prontos com seus detalhes, e execução de checklist marcando cada item como
 
 ---
 
-## ✨ Principais Funcionalidades
+## ✨ Funcionalidades
 
 - Cadastro e listagem de itens de verificação.
 - Montagem de checklists a partir dos itens já cadastrados, com status Rascunho/Pronto.
@@ -63,17 +63,18 @@ prontos com seus detalhes, e execução de checklist marcando cada item como
 
 ## 🧭 Sumário
 
-- [Arquitetura](#-arquitetura)
-- [Tecnologias utilizadas](#-tecnologias-utilizadas)
-- [Pré-requisitos](#-pré-requisitos)
-- [Variáveis de ambiente](#-variáveis-de-ambiente)
-- [Como executar](#-como-executar)
-- [Banco de dados](#-banco-de-dados)
-- [Estrutura de pastas](#-estrutura-de-pastas)
+- [Arquitetura](#️-arquitetura)
+- [Tecnologias](#-tecnologias)
+- [Requisitos](#️-requisitos)
+- [Variáveis de Ambiente](#-variáveis-de-ambiente)
+- [Execução](#️-execução)
+- [Banco de dados](#️-banco-de-dados)
+- [Estrutura de pastas](#️-estrutura-de-pastas)
 - [Decisões técnicas](#-decisões-técnicas)
-- [Funcionalidades](#-funcionalidades)
+- [Funcionalidades implementadas](#-funcionalidades-implementadas)
 - [Melhorias futuras](#-melhorias-futuras)
 - [Deploy](#-deploy)
+- [Autor](#‍-autor)
 - [Licença](#-licença)
 
 ---
@@ -121,7 +122,7 @@ Cada página é fina: busca dados via store, repassa para componentes, e compone
 
 ---
 
-## 🧰 Tecnologias utilizadas
+## 🧰 Tecnologias
 
 **Backend:** Node.js, TypeScript, Fastify, `@fastify/cors`, `pg` (driver oficial do PostgreSQL, SQL puro), PostgreSQL, Zod, dotenv, ESLint + Prettier, Vitest.
 
@@ -131,7 +132,7 @@ Cada página é fina: busca dados via store, repassa para componentes, e compone
 
 ---
 
-## ⚙️ Pré-requisitos
+## ⚙️ Requisitos
 
 Para rodar localmente (sem Docker):
 
@@ -145,7 +146,7 @@ Para rodar via Docker:
 
 ---
 
-## 🔐 Variáveis de ambiente
+## 🔐 Variáveis de Ambiente
 
 Nunca commitar um `.env` real com credenciais - apenas os `.env.example`, que documentam todas as variáveis necessárias.
 
@@ -183,7 +184,7 @@ VITE_API_URL=http://localhost:3000
 
 ---
 
-## 🚀 Como executar
+## ▶️ Execução
 
 ### Localmente (sem Docker)
 
@@ -332,7 +333,7 @@ pac-checklist-web/
 
 ---
 
-## ✅ Funcionalidades
+## ✅ Funcionalidades implementadas
 
 ### Concluídas
 
@@ -383,10 +384,6 @@ Para conferir rapidamente se a API está de pé: <https://pac-checklist-web.onre
 
 **Créditos:** ícone do Pac-Man por [Icons8](https://icons8.com).
 
-## 📄 Licença
-
-Licenciado sob [MIT](LICENSE). Uso, modificação e distribuição livres, mantendo o aviso de direitos autorais.
-
 ---
 
 ## 👨‍💻 Autor
@@ -397,3 +394,11 @@ Licenciado sob [MIT](LICENSE). Uso, modificação e distribuição livres, mante
 - GitHub: <https://github.com/lucas-h-rosa>
 - LinkedIn: <https://www.linkedin.com/in/lucas-hochmann-rosa>
 - E-mail: contato.lucashrosa@gmail.com
+
+---
+
+## 📄 Licença
+
+Licenciado sob [MIT](LICENSE). Uso, modificação e distribuição livres, mantendo o aviso de direitos autorais.
+
+---
