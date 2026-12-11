@@ -1,0 +1,20 @@
+{
+  "$schema": "https://raw.githubusercontent.com/lucas-h-rosa/portfolio-web/main/docs/portfolio.schema.json",
+  "name": "PAC Checklist Web",
+  "group": "Web",
+  "tagline": "Cadastro e execução de checklists de autocontrole com registro de conformidade.",
+  "problem": "Organizar itens de verificação, preparar checklists e registrar a execução deles.",
+  "solution": "Frontend Vue 3 e API Fastify em TypeScript, com PostgreSQL, validação Zod e Docker Compose.",
+  "detail": "Camadas separadas, tratamento central de erros e testes de regras de negócio documentados.",
+  "stack": [
+    "Vue 3",
+    "TypeScript",
+    "Fastify",
+    "PostgreSQL"
+  ],
+  "demo": "https://pac-checklist-web.vercel.app",
+  "featured": true,
+  "order": 2,
+  "image": "docs/cover.webp",
+  "imageAlt": "Tela inicial do PAC Checklist Web com os atalhos para itens, checklists e checklists disponíveis."
+}
